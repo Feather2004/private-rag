@@ -1,0 +1,37 @@
+groups:
+  - name: rag-alerts
+    rules:
+      - alert: RagHighErrorRate
+        expr: |
+          sum(rate(rag_errors_total[5m]))
+          / clamp_min(sum(rate(rag_questions_total[5m])), 0.001) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "问答错误率超过 10%"
+          description: "最近 5 分钟问答失败比例过高，请检查模型服务与后端日志。"
+
+      - alert: RagNoHitRateHigh
+        expr: |
+          sum(rate(rag_no_hit_total[5m]))
+          / clamp_min(sum(rate(rag_questions_total[5m])), 0.001) > 0.5
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "知识库未命中率超过 50%"
+          description: "提问大量无法召回，建议补充文档或检查切片/向量模型。"
+
+      - alert: RagSlowFirstToken
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(rag_ttft_seconds_bucket[5m])) by (le)
+          ) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "首字延迟 P95 超过 5 秒"
+          description: "生成服务响应过慢，请检查 DeepSeek 网络与负载。"

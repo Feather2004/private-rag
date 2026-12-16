@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>企业私有文档 RAG 平台 — 项目说明</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "微软雅黑", "SimSun", sans-serif;
+    color: #1f2933; font-size: 10.5pt; line-height: 1.7; margin: 0;
+  }
+  h1 { font-size: 20pt; color: #143a6b; margin: 0 0 6px; letter-spacing: 1px; }
+  h2 { font-size: 15pt; color: #143a6b; border-bottom: 2px solid #143a6b;
+       padding-bottom: 4px; margin: 22px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #1a4a8a; margin: 14px 0 6px; page-break-after: avoid; }
+  p { margin: 6px 0; text-align: justify; }
+  ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px;
+          font-size: 9.5pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #c3cfdd; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #1a3a6b; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f4f7fb; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center;
+           align-items: center; text-align: center; page-break-after: always; }
+  .cover .big { font-size: 30pt; font-weight: 700; color: #143a6b; letter-spacing: 4px; }
+  .cover .sub { font-size: 13pt; color: #5a6b80; margin-top: 8px; letter-spacing: 2px; }
+  .meta { margin-top: 34px; width: 80%; text-align: left; }
+  .meta .row { display: flex; border-bottom: 1px dashed #b9c4d3; padding: 7px 0; }
+  .meta .k { width: 26%; color: #5a6b80; }
+  .meta .v { width: 74%; font-weight: 600; color: #1f2933; }
+  .tags { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .tag { display: inline-block; padding: 4px 12px; border-radius: 14px;
+         background: #e8eef7; color: #1a4a8a; font-size: 9.5pt; border: 1px solid #c3d3ea; }
+  .cover .foot { margin-top: 36px; color: #8592a3; font-size: 10pt; }
+  .tree { background: #f5f6f8; border-left: 3px solid #1a3a6b; padding: 10px 14px;
+          font-family: Consolas, "Courier New", monospace; font-size: 9pt;
+          line-height: 1.55; white-space: pre; page-break-inside: avoid; overflow-x: auto; }
+  .code { background: #f5f6f8; border: 1px solid #d6dde6; border-radius: 4px;
+          padding: 8px 12px; font-family: Consolas, "Courier New", monospace;
+          font-size: 9pt; white-space: pre; page-break-inside: avoid; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch;
+          margin: 8px 0 12px; page-break-inside: avoid; }
+  .step { flex: 1 1 0; min-width: 120px; border: 1px solid #b9c4d3; border-radius: 6px;
+          background: #f4f7fb; padding: 8px 10px; font-size: 9pt; text-align: center; }
+  .step b { display: block; color: #1a4a8a; margin-bottom: 3px; }
+  .arrow { display: flex; align-items: center; color: #1a3a6b; font-weight: 700; font-size: 13pt; }
+  .note { background: #fff8e6; border: 1px solid #f0d488; border-radius: 4px;
+          padding: 8px 12px; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+  .done { color: #1f7a3d; font-weight: 600; }
+  .ver { width: 70%; margin: 0 auto; }
+  .small { font-size: 9pt; color: #5a6b80; }
+</style>
+</head>
+<body>
+
+<!-- ===== 封面 ===== -->
+<div class="cover">
+  <div class="big">企业私有文档 RAG 平台</div>
+  <div class="sub">项目技术说明文档</div>
+  <div class="meta">
+    <div class="row"><div class="k">文档版本</div><div class="v">v1.4.1</div></div>
+    <div class="row"><div class="k">编制日期</div><div class="v">2026-12-01</div></div>
+    <div class="row"><div class="k">项目路径</div><div class="v">private_rag/</div></div>
+    <div class="row"><div class="k">运行形态</div><div class="v">Docker Compose：Qdrant + 后端 + 前端（可选 Prometheus / Grafana 监控）</div></div>
+    <div class="row"><div class="k">模型服务</div><div class="v">DeepSeek（生成）+ 硅基流动 bge-large-zh-v1.5（向量化）+ bge-reranker-v2-m3（重排，可选）</div></div>
+  </div>
+  <div class="tags">
+    <span class="tag">RAG 检索增强</span>
+    <span class="tag">流式输出</span>
+    <span class="tag">多轮对话</span>
+    <span class="tag">增量索引</span>
+    <span class="tag">权限分级</span>
+    <span class="tag">OCR 识别</span>
+    <span class="tag">运行指标</span>
+    <span class="tag">监控告警</span>
+    <span class="tag">容器化部署</span>
+  </div>
+  <div class="foot">架构 / 链路 / 接口 / 部署 / 监控 / 验收</div>
+</div>
+
+<!-- ===== 1. 项目概述 ===== -->
+<h2>1. 项目概述</h2>
+<p>本平台面向企业内部文档问答场景：员工上传 PDF / DOCX / TXT / Markdown 文档后，系统自动完成解析、切片、向量化并写入向量库；提问时先做语义检索召回相关片段，再交由大模型在“仅依据文档”的约束下生成答案，并附上文件名、原文片段与相关度分数，实现可追溯的知识问答。</p>
+
+<h3>1.1 核心能力</h3>
+<ul>
+  <li><b>流式回答：</b>SSE 逐段推送，前端边生成边渲染，长答案无需等待整段生成。</li>
+  <li><b>多轮对话：</b>自动带入最近 3 轮上下文，检索查询结合上一轮问题，支持“那住宿呢？”这类追问。</li>
+  <li><b>增量索引：</b>按文件内容 SHA-256 判断变更，重复上传/重索引自动跳过向量化。</li>
+  <li><b>权限分级：</b>管理员/普通用户；文档私有/公开；<b>检索在 Qdrant 侧按向量 payload（doc_id / owner_id / is_public）过滤</b>，隔离更彻底。</li>
+  <li><b>解析增强：</b>编码自动兼容（UTF-8/GB18030/Big5）、DOCX/PDF 表格提取、<b>扫描件自动 OCR（容器内置 Tesseract 中文包）</b>、50MB 上限。</li>
+  <li><b>运行指标：</b>记录提问数、命中率、首字延迟与总耗时，管理员侧边栏可视。</li>
+  <li><b>监控告警：</b>暴露 Prometheus 指标，内置错误率 / 未命中率 / 首字延迟三条告警规则，可接 Grafana 可视化。</li>
+  <li><b>可信回答：</b>提示词强制“只依据参考资料”，无相关信息时明确回复“知识库暂无相关内容”。</li>
+  <li><b>容器化部署：</b>一条 docker compose 命令拉起 Qdrant、后端与前端；<code>--profile monitoring</code> 可选拉起监控栈，数据目录挂载持久化。</li>
+</ul>
+
+<h3>1.2 运行架构</h3>
+<div class="flow">
+  <div class="step"><b>前端容器 :8501</b>Streamlit：登录、文档/会话、流式聊天、指标面板</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>后端容器 :8000</b>FastAPI：鉴权、权限过滤、RAG 编排、SSE、/metrics</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Qdrant 容器 :6333</b>集合 private_rag，1024 维 COSINE，按 payload 过滤</div>
+</div>
+<div class="flow">
+  <div class="step"><b>SQLite（挂载）</b>data/sqlite/rag.db，业务表</div>
+  <div class="step"><b>外部模型</b>DeepSeek + 硅基流动（Embedding / Rerank）</div>
+  <div class="step"><b>Prometheus :9090（可选）</b>抓取 backend /metrics，加载告警规则</div>
+  <div class="step"><b>Grafana :3000（可选）</b>匿名 Admin，自动接入 Prometheus 数据源</div>
+</div>
+<p>基础三服务由 docker compose 统一编排；前端通过 <code>http://backend:8000</code> 访问后端，后端通过 <code>http://qdrant:6333</code> 访问向量库。监控栈使用 compose profile 按需启用，Prometheus 通过服务名 <code>backend:8000</code> 抓取指标。</p>
+
+<!-- ===== 2. 技术栈 ===== -->
+<h2>2. 技术栈与依赖</h2>
+<table>
+  <tr><th>类别</th><th>选型</th><th>用途</th></tr>
+  <tr><td>前端</td><td>Streamlit 1.67</td><td>登录、文档/会话管理、SSE 流式渲染、指标面板</td></tr>
+  <tr><td>后端</td><td>FastAPI + Uvicorn</td><td>REST/SSE 接口、后台任务、CORS、依赖注入</td></tr>
+  <tr><td>向量库</td><td>Qdrant（Docker）</td><td>向量写入、按来源删除、<b>payload 过滤</b> Top-K 检索</td></tr>
+  <tr><td>关系库</td><td>SQLite（标准库 sqlite3）</td><td>用户、文档、会话、消息、审计、指标</td></tr>
+  <tr><td>文档解析</td><td>pypdf / python-docx / docx2txt</td><td>PDF、Word（含表格）、文本解析</td></tr>
+  <tr><td>OCR 与表格</td><td>pdfplumber / pytesseract + pdf2image（<b>容器内置</b>）</td><td>PDF 表格提取；扫描件 OCR（Tesseract chi_sim + poppler）</td></tr>
+  <tr><td>切片</td><td>LangChain RecursiveCharacterTextSplitter</td><td>中文友好的递归切片（500/50）</td></tr>
+  <tr><td>向量化</td><td>OpenAI 兼容 SDK + bge-large-zh-v1.5</td><td>1024 维向量，批量 32 条</td></tr>
+  <tr><td>重排（可选）</td><td>硅基流动 /v1/rerank + bge-reranker-v2-m3</td><td>召回片段精排，无需本地模型</td></tr>
+  <tr><td>生成模型</td><td>DeepSeek deepseek-chat</td><td>支持 stream=True 增量输出</td></tr>
+  <tr><td>鉴权</td><td>passlib[bcrypt] + python-jose(JWT)</td><td>密码哈希、HS256 Token</td></tr>
+  <tr><td>监控</td><td>prometheus-client + Prometheus + Grafana</td><td>指标暴露、抓取与告警规则、可视化</td></tr>
+  <tr><td>部署</td><td>Docker / Docker Compose</td><td>服务编排、数据卷持久化、自动重启、profile 启停监控栈</td></tr>
+</table>
+<p class="small">本机依赖锁定：bcrypt&lt;5（passlib 与 bcrypt 5.x 不兼容）、jiter&lt;0.19 与 xxhash&lt;4（新版原生 DLL 被系统应用控制策略拦截）。容器内为 Linux 环境，不受该策略影响；OCR 依赖（tesseract / poppler）在后端镜像构建时通过 apt 安装。</p>
+
+<!-- ===== 3. 目录结构 ===== -->
+<h2>3. 项目目录结构</h2>
+<div class="tree">private_rag/
+├── backend/
+│   ├── config.py            # 配置（含 HISTORY_TURNS、MAX_UPLOAD_MB）
+│   ├── database.py          # 建表/迁移、CRUD、权限查询、指标、审计、路径兼容
+│   ├── schemas.py           # 请求/响应模型
+│   ├── auth.py              # JWT 签发、get_current_user
+│   ├── main.py              # FastAPI 入口、指标接口、健康检查、/metrics
+│   ├── metrics.py           # Prometheus 指标定义与记录助手
+│   ├── Dockerfile           # 后端镜像（含 tesseract/poppler）
+│   ├── rag/
+│   │   ├── loader.py        # 解析（编码/表格/OCR）+ 切片
+│   │   ├── embedding.py     # Embedding 客户端
+│   │   ├── vectorstore.py   # Qdrant 写入/删除/payload 过滤检索
+│   │   ├── reranker.py      # 硅基流动 Rerank API
+│   │   └── pipeline.py      # 入库、answer()、stream_answer()、历史与指标
+│   └── routers/
+│       ├── auth.py          # 登录、管理员创建用户
+│       ├── documents.py     # 上传（增量）/列表/删除/重索引、可见性同步
+│       └── chat.py          # 会话、普通问答、SSE 流式问答
+├── frontend/
+│   ├── app.py               # Streamlit 前端
+│   ├── requirements.txt     # 前端最小依赖
+│   └── Dockerfile           # 前端镜像
+├── monitoring/
+│   ├── prometheus.yml       # 抓取 backend:8000/metrics，15s
+│   ├── alerts.yml           # 三条告警规则
+│   └── grafana/datasources/prometheus.yml  # 自动 provisioning 数据源
+├── scripts/
+│   ├── test_deepseek.py     # 模型连通性测试
+│   └── reindex_all.py       # 全量重建向量（补齐 payload）
+├── data/                    # uploads / qdrant / sqlite / logs（挂载）
+├── docker-compose.yml       # qdrant + backend + frontend（+ monitoring profile）
+├── .dockerignore
+├── requirements.txt
+├── .env                     # 实际配置（含密钥，勿外传）
+└── .env.example</div>
+
+<!-- ===== 4. 配置 ===== -->
+<h2>4. 配置说明（.env）</h2>
+<table>
+  <tr><th>配置项</th><th>当前取值</th><th>说明</th></tr>
+  <tr><td>QDRANT_URL</td><td>http://127.0.0.1:6333</td><td>本机运行值；容器内由 compose 覆盖为 http://qdrant:6333</td></tr>
+  <tr><td>QDRANT_COLLECTION</td><td>private_rag</td><td>向量集合名</td></tr>
+  <tr><td>VECTOR_SIZE</td><td>1024</td><td>必须与 Embedding 模型维度一致</td></tr>
+  <tr><td>LLM_BASE_URL / MODEL</td><td>api.deepseek.com / deepseek-chat</td><td>生成模型</td></tr>
+  <tr><td>LLM_API_KEY</td><td>sk-****（已配置）</td><td>DeepSeek Key</td></tr>
+  <tr><td>EMBED_BASE_URL</td><td>https://api.siliconflow.cn/v1</td><td>硅基流动地址</td></tr>
+  <tr><td>EMBED_MODEL</td><td>BAAI/bge-large-zh-v1.5</td><td>1024 维中文向量</td></tr>
+  <tr><td>EMBED_API_KEY</td><td>sk-****（已配置）</td><td>硅基流动 Key（Rerank 复用）</td></tr>
+  <tr><td>CHUNK_SIZE / OVERLAP</td><td>500 / 50</td><td>切片参数</td></tr>
+  <tr><td>TOP_K</td><td>4</td><td>注入 Prompt 的片段数</td></tr>
+  <tr><td>HISTORY_TURNS</td><td>3</td><td>多轮上下文轮数（最近 6 条消息）</td></tr>
+  <tr><td>MAX_UPLOAD_MB</td><td>50</td><td>单文件大小上限</td></tr>
+  <tr><td>USE_RERANK / RERANK_MODEL</td><td>false / bge-reranker-v2-m3</td><td>重排开关与模型</td></tr>
+  <tr><td>JWT_SECRET / EXPIRE</td><td>随机长串 / 1440 分钟</td><td>Token 签名与有效期</td></tr>
+  <tr><td>ADMIN_USER / PASS</td><td>admin / admin123</td><td>首次启动创建的管理员</td></tr>
+</table>
+<p>容器部署时 docker-compose.yml 通过 env_file 注入全部配置，并覆盖 QDRANT_URL、UPLOAD_DIR、SQLITE_PATH、LOG_DIR 为容器内路径。修改 .env 后需 <code>docker compose up -d</code> 重建容器生效。监控栈无需额外配置，compose 已挂载 prometheus.yml / alerts.yml，并预置 Grafana 匿名 Admin 与数据源。</p>
+
+<!-- ===== 5. 数据库 ===== -->
+<h2>5. 数据库设计（SQLite）</h2>
+<h3>5.1 users — 用户</h3>
+<table>
+  <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>id / username</td><td>INTEGER PK / TEXT UNIQUE</td><td>主键与登录名</td></tr>
+  <tr><td>password_hash</td><td>TEXT</td><td>bcrypt 哈希</td></tr>
+  <tr><td>role</td><td>TEXT</td><td>admin / user</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td></tr>
+</table>
+
+<h3>5.2 documents — 文档</h3>
+<table>
+  <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>id / filename</td><td>INTEGER / TEXT</td><td>主键；同名视为同一文档，并作为向量 source</td></tr>
+  <tr><td>stored_name / path</td><td>TEXT</td><td>uuid 存储名与路径</td></tr>
+  <tr><td>size / status / chunk_count / error</td><td>INTEGER / TEXT</td><td>大小、状态机、片段数、失败原因</td></tr>
+  <tr><td>owner_id</td><td>INTEGER</td><td>上传者，<b>写入向量 payload 用于检索过滤</b></td></tr>
+  <tr><td>is_public</td><td>INTEGER</td><td>1 公开 / 0 私有，<b>写入向量 payload</b></td></tr>
+  <tr><td>file_hash</td><td>TEXT</td><td>SHA-256，用于增量索引</td></tr>
+  <tr><td>created_at / updated_at</td><td>TEXT</td><td>时间戳</td></tr>
+</table>
+
+<h3>5.3 conversations / messages / audit_logs / query_metrics</h3>
+<table>
+  <tr><th>表</th><th>关键字段</th><th>说明</th></tr>
+  <tr><td>conversations</td><td>id, user_id, title, created_at, updated_at</td><td>标题取首问前 50 字，按用户隔离</td></tr>
+  <tr><td>messages</td><td>id, conversation_id, role, content, sources, created_at</td><td>来源以 JSON 保存</td></tr>
+  <tr><td>audit_logs</td><td>user_id, action, target, duration_ms, success, detail, created_at</td><td>登录/上传/入库/删除/重索引/问答/建用户</td></tr>
+  <tr><td>query_metrics</td><td>user_id, question, hit_count, ttft_ms, total_ms, created_at</td><td>问答指标，用于命中率与延迟统计</td></tr>
+</table>
+<p>向量侧（Qdrant payload）额外保存 <code>doc_id / owner_id / is_public</code>，检索时直接在向量库过滤，无需先查库取可见来源。自动迁移：启动时检测缺失列并 ALTER TABLE；历史文档自动归属管理员并设为公开，管理员角色强制为 admin，旧库升级无需手工操作。历史向量若缺少 payload，可在后端容器内执行 <code>python -m scripts.reindex_all</code> 全量重建补齐。</p>
+
+<!-- ===== 6. API ===== -->
+<h2>6. API 接口清单</h2>
+<table>
+  <tr><th>方法</th><th>路径</th><th>鉴权</th><th>说明</th></tr>
+  <tr><td>GET</td><td>/api/health</td><td>否</td><td>健康检查</td></tr>
+  <tr><td>GET</td><td>/metrics</td><td>否</td><td>Prometheus 抓取端点（text/plain）</td></tr>
+  <tr><td>POST</td><td>/api/auth/login</td><td>否</td><td>返回 access_token、username、role</td></tr>
+  <tr><td>POST</td><td>/api/auth/users</td><td>管理员</td><td>创建用户（user/admin）</td></tr>
+  <tr><td>POST</td><td>/api/documents/upload</td><td>是</td><td>上传（multipart + is_public），同内容跳过入库</td></tr>
+  <tr><td>GET</td><td>/api/documents/</td><td>是</td><td>按权限返回文档列表</td></tr>
+  <tr><td>DELETE</td><td>/api/documents/{id}</td><td>作者/管理员</td><td>删除向量 + 文件 + 记录</td></tr>
+  <tr><td>POST</td><td>/api/documents/{id}/reindex</td><td>作者/管理员</td><td>重建索引；未变更自动跳过；可见性变更同步 payload</td></tr>
+  <tr><td>GET</td><td>/api/chat/conversations</td><td>是</td><td>会话列表</td></tr>
+  <tr><td>GET</td><td>/api/chat/conversations/{id}/messages</td><td>是</td><td>历史消息（含来源）</td></tr>
+  <tr><td>POST</td><td>/api/chat/message</td><td>是</td><td>普通问答，一次性返回</td></tr>
+  <tr><td>POST</td><td>/api/chat/stream</td><td>是</td><td>SSE：sources → delta* → done</td></tr>
+  <tr><td>GET</td><td>/api/metrics/summary?days=7</td><td>是</td><td>指标汇总（用户看自己，管理员看全部）</td></tr>
+</table>
+<p>越权 403，Token 失效 401；SSE 使用 text/event-stream。可见性切换（公开↔私有）后会调用 <code>set_payload_by_source</code> 批量更新该文档全部向量的 is_public payload，保证检索过滤即时生效。</p>
+
+<!-- ===== 7. 核心链路 ===== -->
+<h2>7. 核心链路</h2>
+<h3>7.1 文档入库（增强解析 + 增量 + OCR）</h3>
+<div class="flow">
+  <div class="step"><b>1 上传校验</b>后缀/空文件/50MB</div><div class="arrow">→</div>
+  <div class="step"><b>2 哈希比对</b>同名同内容直接返回</div><div class="arrow">→</div>
+  <div class="step"><b>3 解析</b>编码兼容/表格/扫描件 OCR</div>
+</div>
+<div class="flow">
+  <div class="step"><b>4 切片</b>递归分隔符 500/50</div><div class="arrow">→</div>
+  <div class="step"><b>5 向量化</b>批量 32 条</div><div class="arrow">→</div>
+  <div class="step"><b>6 写入</b>按来源清旧后 upsert（带 payload）</div>
+</div>
+<div class="flow">
+  <div class="step"><b>7 回写</b>ready + 片段数 + hash</div><div class="arrow">→</div>
+  <div class="step"><b>8 失败</b>failed + error，可重索引</div><div class="arrow">→</div>
+  <div class="step"><b>9 审计 + 指标</b>耗时/结果 rag_uploads_total</div>
+</div>
+<p>PDF 解析按页加「第 N 页」标记；文字过少（少于 40 字）判定为扫描件，<b>自动调用 Tesseract（chi_sim+eng，dpi 200）OCR</b>，文字版 PDF 走正常文本抽取；pdfplumber 提取的表格与 python-docx 提取的 Word 表格统一转 Markdown 追加为「【表格】」段，避免表格内容丢失。容器镜像已内置 tesseract / poppler，本机开发缺依赖时给出明确安装提示。向量写入时 payload 携带 content / source / doc_id / owner_id / is_public。</p>
+
+<h3>7.2 提问回答（多轮 + 权限 + 流式 + 指标）</h3>
+<div class="flow">
+  <div class="step"><b>1 提问</b>会话校验，取最近 3 轮</div><div class="arrow">→</div>
+  <div class="step"><b>2 权限</b>admin 不过滤；普通用户构造 payload Filter</div><div class="arrow">→</div>
+  <div class="step"><b>3 检索查询</b>上一轮问题 + 当前问题</div>
+</div>
+<div class="flow">
+  <div class="step"><b>4 召回</b>Qdrant payload 过滤 + Top-K</div><div class="arrow">→</div>
+  <div class="step"><b>5 可选重排</b>Rerank API 精排</div><div class="arrow">→</div>
+  <div class="step"><b>6 生成</b>系统提示 + 历史 + 资料</div>
+</div>
+<div class="flow">
+  <div class="step"><b>7 流式推送</b>sources → delta* → done</div><div class="arrow">→</div>
+  <div class="step"><b>8 落库</b>助手消息 + 来源</div><div class="arrow">→</div>
+  <div class="step"><b>9 指标</b>命中数/首字/总耗时 → Prometheus</div>
+</div>
+<p>权限过滤：非管理员在 Qdrant 侧构造 <code>Filter(should=[owner_id==当前用户, is_public==True])</code>，私有文档对他人完全不可召回；管理员不加过滤，可见全部文档。多轮策略：检索查询使用「上一轮用户问题 + 当前问题」，生成时注入最近 3 轮问答（每条截断 800 字），既支持指代消解，又控制 token 消耗。指标口径：首字延迟为从请求开始到首个 delta 的时间；总耗时为完整回答生成时间；无召回记录 hit_count=0，用于计算命中率。</p>
+
+<!-- ===== 8. 前端 ===== -->
+<h2>8. 前端功能（Streamlit）</h2>
+<table>
+  <tr><th>区域</th><th>功能</th></tr>
+  <tr><td>登录页</td><td>登录保存 Token/用户名/角色；401 自动回登录页</td></tr>
+  <tr><td>侧边栏 · 会话</td><td>切换 / 新建会话，按最近活跃排序</td></tr>
+  <tr><td>侧边栏 · 文档</td><td>上传（可选公开）、状态与可见性标签、重索引/删除</td></tr>
+  <tr><td>侧边栏 · 管理员</td><td>创建用户；「运行指标」展示提问数、命中率、平均耗时与首字</td></tr>
+  <tr><td>主聊天区</td><td>历史渲染；流式回答；参考来源折叠展示</td></tr>
+</table>
+<p>后端地址由环境变量 API_BASE 控制，默认 http://127.0.0.1:8000，容器内为 http://backend:8000。系统级趋势监控（QPS、错误率、P95 延迟）由独立的 Grafana 面板（:3000）承载，与前端业务指标互补。</p>
+
+<!-- ===== 9. 运行监控与告警（新增） ===== -->
+<h2>9. 运行监控与告警</h2>
+<h3>9.1 Prometheus 指标</h3>
+<p>后端通过 <code>prometheus_client</code> 暴露指标，端点 <code>GET /metrics</code>（无鉴权，仅内网）。Prometheus 以 15s 间隔从 <code>backend:8000</code> 抓取。指标清单：</p>
+<table>
+  <tr><th>指标</th><th>类型</th><th>标签</th><th>说明</th></tr>
+  <tr><td>rag_questions_total</td><td>Counter</td><td>mode</td><td>问答请求数（stream / normal）</td></tr>
+  <tr><td>rag_no_hit_total</td><td>Counter</td><td>—</td><td>无召回次数（hit_count=0）</td></tr>
+  <tr><td>rag_errors_total</td><td>Counter</td><td>—</td><td>问答失败次数</td></tr>
+  <tr><td>rag_uploads_total</td><td>Counter</td><td>result</td><td>文档上传次数（success / failed）</td></tr>
+  <tr><td>rag_indexed_chunks_total</td><td>Counter</td><td>—</td><td>入库片段总数</td></tr>
+  <tr><td>rag_answer_seconds</td><td>Histogram</td><td>—</td><td>问答总耗时（秒）</td></tr>
+  <tr><td>rag_ttft_seconds</td><td>Histogram</td><td>—</td><td>流式首字耗时（秒）</td></tr>
+  <tr><td>rag_retrieval_hits</td><td>Histogram</td><td>—</td><td>单次检索召回片段数</td></tr>
+</table>
+
+<h3>9.2 告警规则</h3>
+<p>规则文件 <code>monitoring/alerts.yml</code>，由 Prometheus 加载，命中后在 Alertmanager / Grafana 中可见（可按需接通知渠道）：</p>
+<table>
+  <tr><th>告警名</th><th>表达式</th><th>持续</th><th>级别</th><th>含义</th></tr>
+  <tr><td>RagHighErrorRate</td><td>错误率 = errors/questions &gt; 0.1</td><td>5m</td><td>warning</td><td>问答错误率超过 10%，检查模型服务与后端日志</td></tr>
+  <tr><td>RagNoHitRateHigh</td><td>未命中率 = no_hit/questions &gt; 0.5</td><td>10m</td><td>info</td><td>大量提问无法召回，建议补文档或检查切片/向量模型</td></tr>
+  <tr><td>RagSlowFirstToken</td><td>rag_ttft_seconds P95 &gt; 5s</td><td>5m</td><td>warning</td><td>生成首字过慢，检查 DeepSeek 网络与负载</td></tr>
+</table>
+
+<h3>9.3 Grafana 可视化</h3>
+<p>Grafana 容器以 compose profile 启动，开启匿名 Admin（<code>GF_AUTH_ANONYMOUS_ENABLED=true</code>），通过 provisioning 自动接入 Prometheus 数据源，导入看板后即可展示问答 QPS、命中率趋势、首字/总耗时分位、上传量等曲线。访问地址 http://localhost:3000 。</p>
+
+<!-- ===== 10. 部署 ===== -->
+<h2>10. 部署与启动（Docker Compose）</h2>
+<h3>10.1 前置条件</h3>
+<ul>
+  <li>Docker Desktop 已启动且 docker info 正常</li>
+  <li>.env 中已配置 DeepSeek 与硅基流动 Key</li>
+</ul>
+
+<h3>10.2 启动命令</h3>
+<div class="code">cd private_rag
+docker compose up -d --build          # 基础三服务
+docker compose --profile monitoring up -d   # 额外拉起 Prometheus + Grafana
+docker compose ps
+docker compose logs -f backend</div>
+<p>监控栈（prometheus / grafana）挂在 <code>profiles: ["monitoring"]</code> 下，不带 profile 启动时不会创建；首次启用监控需确保镜像可拉取（国内网络建议配置镜像加速）。</p>
+
+<h3>10.3 访问地址</h3>
+<table>
+  <tr><th>服务</th><th>地址</th></tr>
+  <tr><td>前端</td><td>http://localhost:8501</td></tr>
+  <tr><td>后端健康检查 / 接口文档</td><td>http://127.0.0.1:8000/api/health · /docs</td></tr>
+  <tr><td>Prometheus 指标端点</td><td>http://127.0.0.1:8000/metrics</td></tr>
+  <tr><td>Qdrant 控制台</td><td>http://127.0.0.1:6333/dashboard</td></tr>
+  <tr><td>Prometheus 控制台（监控栈）</td><td>http://localhost:9090</td></tr>
+  <tr><td>Grafana（监控栈，匿名 Admin）</td><td>http://localhost:3000</td></tr>
+</table>
+<p>默认管理员 admin / admin123 。</p>
+
+<h3>10.4 容器编排说明</h3>
+<table>
+  <tr><th>服务</th><th>构建</th><th>关键配置</th></tr>
+  <tr><td>qdrant</td><td>官方镜像</td><td>6333/6334，存储挂载 ./data/qdrant</td></tr>
+  <tr><td>backend</td><td>backend/Dockerfile</td><td>env_file .env；QDRANT_URL 指向服务名；挂载 ./data；内置 tesseract/poppler</td></tr>
+  <tr><td>frontend</td><td>frontend/Dockerfile</td><td>API_BASE=http://backend:8000；8501 端口</td></tr>
+  <tr><td>prometheus</td><td>官方镜像（profile）</td><td>挂载 prometheus.yml / alerts.yml；9090 端口</td></tr>
+  <tr><td>grafana</td><td>官方镜像（profile）</td><td>匿名 Admin；provisioning 数据源；3000 端口；grafana_data 卷持久化</td></tr>
+</table>
+<p>本地开发模式（可选）：仍可在 venv 中分别运行 <code>uvicorn backend.main:app --reload --port 8000</code> 与 <code>streamlit run frontend/app.py --browser.gatherUsageStats false</code>，但需先停止容器中的 backend/frontend，避免端口与 SQLite 冲突；本机运行时 OCR 需自行安装 Tesseract（含 chi_sim）与 poppler。</p>
+
+<!-- ===== 11. 验收 ===== -->
+<h2>11. 验收与实测结果</h2>
+<table>
+  <tr><th>验收项</th><th>结果</th><th>说明</th></tr>
+  <tr><td>LLM / Embedding 连通性</td><td>通过</td><td>bge 返回 1024 维，与 VECTOR_SIZE 匹配</td></tr>
+  <tr><td>文档上传与入库</td><td>通过</td><td>pending → ready，片段数正确</td></tr>
+  <tr><td>文档内问答 / 文档外兜底</td><td>通过</td><td>准确作答并附来源；无信息明确说明</td></tr>
+  <tr><td>SSE 流式输出</td><td>通过</td><td>sources/delta/done 事件完整，落库正常</td></tr>
+  <tr><td>多轮追问</td><td>通过</td><td>“整机保修期”→“那维修时效呢”正确命中 3 个工作日</td></tr>
+  <tr><td>增量索引</td><td>通过</td><td>重复上传直接 ready；未变更重索引跳过</td></tr>
+  <tr><td>权限隔离（payload 过滤）</td><td>通过</td><td>普通用户问私有文档 → “知识库暂无相关内容”；公开文档正常命中</td></tr>
+  <tr><td>扫描件 OCR</td><td>通过</td><td>无文字层 PDF 经 OCR 入库，提问“仓库代码”答出 “AB12”</td></tr>
+  <tr><td>GBK 编码解析</td><td>通过</td><td>GBK 文本正常入库并可召回</td></tr>
+  <tr><td>DOCX / PDF 表格解析</td><td>通过</td><td>“X1 价格 2999 元”可正确召回</td></tr>
+  <tr><td>上传大小限制</td><td>通过</td><td>51MB 文件返回 400</td></tr>
+  <tr><td>运行指标</td><td>通过</td><td>提问数、命中率、平均耗时与首字均有数据</td></tr>
+  <tr><td>Prometheus 监控</td><td>通过</td><td>target rag-backend 健康 up；rag_questions_total 可查；3 条告警规则已加载</td></tr>
+  <tr><td>Grafana 可视化</td><td>通过</td><td>容器启动（匿名 Admin）；数据源自动 provisioning 为默认，指向 http://prometheus:9090；经代理端到端查到 rag_questions_total，up{job="rag-backend"}=1</td></tr>
+  <tr><td>前端指标面板</td><td>通过</td><td>payload 重构后复测：admin 侧边栏「运行指标」展开显示提问数/命中率/平均耗时/平均首字，数值与后端 /api/metrics/summary 一致</td></tr>
+  <tr><td>容器化运行</td><td>通过</td><td>compose 服务启动，浏览器端问答/指标/来源正常</td></tr>
+</table>
+<p>实测样例：容器部署后提问“整机保修期多久？”，流式返回“整机保修期为自签收之日起 12 个月，非人为损坏可免费维修”，附 4 条来源；指标面板显示提问数 9、命中率 100%、平均耗时 1.0s、平均首字 0.8s，与后端 /api/metrics/summary 原始返回（total=9、hit_rate=1.0、avg_total_ms=989、avg_ttft_ms=765）精确对应；Prometheus 控制台可见 rag_questions_total 计数随问答增长，告警规则状态为 loaded；Grafana（http://localhost:3000，匿名 Admin）数据源自动接入 Prometheus，经代理查询 rag_questions_total 与 up{job="rag-backend"}=1 成功，端到端链路打通。</p>
+
+<!-- ===== 12. 排查 ===== -->
+<h2>12. 常见问题排查</h2>
+<table>
+  <tr><th>现象</th><th>排查方向</th></tr>
+  <tr><td>后端连不上 Qdrant / 10061</td><td>Docker 引擎未就绪；docker info 确认后 docker compose up -d</td></tr>
+  <tr><td>容器内后端连不上 Qdrant</td><td>容器中必须使用 http://qdrant:6333，不能用 127.0.0.1</td></tr>
+  <tr><td>compose 启动端口冲突</td><td>停止本机 venv 的 uvicorn/streamlit，或先 docker compose down</td></tr>
+  <tr><td>修改代码后容器无变化</td><td>镜像不会热更新，执行 docker compose up -d --build</td></tr>
+  <tr><td>容器读不到 API Key</td><td>确认 .env 存在且 compose 的 env_file 生效，改后需重建容器</td></tr>
+  <tr><td>入库报维度错误</td><td>Embedding 维度与 VECTOR_SIZE 不一致；清空 data/qdrant 重建集合</td></tr>
+  <tr><td>上传后一直 pending</td><td>docker compose logs backend，多为 Key/网络/模型名问题</td></tr>
+  <tr><td>扫描件 PDF 仍入库失败</td><td>容器已内置 OCR；若失败检查 tesseract chi_sim 语言包与 poppler，本机运行需自行安装</td></tr>
+  <tr><td>上传直接 ready</td><td>同名同内容命中增量索引，属正常跳过</td></tr>
+  <tr><td>普通用户问不到某文档</td><td>确认文档 is_public 或该用户为 owner；可见性变更后 payload 自动同步</td></tr>
+  <tr><td>流式回答卡住</td><td>查看后端日志与外部模型网络；前端失败会展示错误事件</td></tr>
+  <tr><td>Prometheus target down</td><td>确认 backend 容器在运行；prometheus.yml 目标为 backend:8000，与后端同 compose 网络</td></tr>
+  <tr><td>Grafana 无数据</td><td>确认已用 --profile monitoring 启动；检查 datasource 是否指向 http://prometheus:9090</td></tr>
+  <tr><td>bcrypt version 警告</td><td>passlib 已知告警，不影响功能</td></tr>
+</table>
+
+<!-- ===== 13. 安全与优化 ===== -->
+<h2>13. 安全与后续优化建议</h2>
+<h3>13.1 安全</h3>
+<ul>
+  <li>.env 已排除在镜像与 git 之外；上线前更换默认密码、JWT_SECRET 并收紧 CORS。</li>
+  <li>生产环境建议用反向代理 + HTTPS 暴露 8501/8000，Qdrant 6333、Prometheus 9090、Grafana 3000 端口不对外网开放。</li>
+  <li><b>权限已在向量库侧按 payload（doc_id / owner_id / is_public）过滤</b>，列表与检索双层隔离；文档量大时可进一步按部门/文档集扩充 payload 维度。</li>
+  <li>审计与指标表建议定期归档或接入外部日志系统；Prometheus 建议长期留存接远程存储。</li>
+</ul>
+<h3>13.2 能力增强</h3>
+<ul>
+  <li><span class="done">[已完成 v1.4]</span> OCR 落地：镜像内置 Tesseract 中文包，扫描件自动识别。</li>
+  <li><span class="done">[已完成 v1.4]</span> 更细权限：向量 payload 存 owner_id/is_public，Qdrant 侧过滤。</li>
+  <li><span class="done">[已完成 v1.4]</span> 可观测深化：接入 Prometheus + Grafana，含错误率/未命中率/首字延迟告警。</li>
+  <li>评测体系：建立问题-答案-来源的离线评测集，回归验证切片、Top-K、重排参数。</li>
+  <li>告警通知：为 Prometheus 接 Alertmanager，推送到飞书/邮件/钉钉。</li>
+  <li>高可用：后端多副本、SQLite 换 PostgreSQL、Qdrant 集群部署。</li>
+</ul>
+
+<!-- ===== 版本记录 ===== -->
+<h2>版本记录</h2>
+<table class="ver">
+  <tr><th>版本</th><th>日期</th><th>主要变更</th></tr>
+  <tr><td>v1.4.1</td><td>2026-12-01</td><td>文档修订：补充 Grafana 端到端验证与前端指标面板复测的实测验收数据</td></tr>
+  <tr><td>v1.4</td><td>2026-12-01</td><td>OCR 落地（镜像内置 Tesseract）；权限下沉到 Qdrant payload 过滤；新增 Prometheus 指标、三条告警规则与 Grafana 监控栈（compose profile）</td></tr>
+  <tr><td>v1.3</td><td>2026-11-30</td><td>多轮上下文 + 问答指标；解析增强（编码兼容、表格提取、扫描件检测）；前端指标面板；Docker 容器化</td></tr>
+</table>
+<p style="text-align:center;color:#8592a3;margin-top:24px;">— 文档结束 —</p>
+
+</body>
+</html>

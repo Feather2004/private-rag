@@ -1,0 +1,37 @@
+# 环境变量（含 API 密钥，禁止入库）
+.env
+.env.local
+.env.*.local
+
+# 运行时数据（SQLite / Qdrant / 上传文件 / 日志）
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# 测试 / 工具缓存
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 日志
+*.log
+logs/
+
+# IDE / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
